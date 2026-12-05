@@ -1,25 +1,51 @@
+"""Write the Fridge Raid Breakfast recipe to entry.txt.
+
+Standard library only. The recipe text goes to
+$MAKEFUN_OUTPUT_DIR/entry.txt, falling back to /output/entry.txt
+when the variable is unset.
+"""
+
+import os
 from pathlib import Path
 
 RECIPE = """Cheesy Spinach Eggs on Garlicky Yogurt Toast
 
+A 10-minute, high-protein breakfast from a basic fridge, made in one pan.
+
 Ingredients (1 serving):
 - 3 large eggs
-- 1/4 cup (60g) plain Greek yogurt, divided
-- 1/4 cup (28g) shredded cheddar cheese
+- 1/4 cup (60 g) plain Greek yogurt, divided
+- 1/4 cup (28 g) shredded cheddar cheese
 - 1/2 cup frozen chopped spinach
 - 2 slices bread
 - 1 tsp butter or oil
-- 1/4 tsp garlic powder, salt, black pepper, chili flakes
+- 1/4 tsp garlic powder, plus salt, black pepper and chili flakes
 
 Steps:
-1. Heat 1 tsp butter or oil in a skillet over medium heat. Toast 2 slices of bread 1-2 min per side until crisp, then plate.
-2. Add frozen spinach and a pinch of salt to the skillet; cook 2 min until thawed and dry.
-3. Whisk 3 eggs, 2 tbsp yogurt, salt, and pepper in a mug. Pour into the skillet over medium-low heat.
-4. Gently fold eggs 2 min until soft curds form; fold in cheddar until melted.
-5. Mix remaining 2 tbsp yogurt with garlic powder and spread on toast. Top with eggs and chili flakes.
+1. Melt the butter or oil in a skillet over medium heat. Toast the bread 1-2 min per side until crisp, then plate it.
+2. Tip in the frozen spinach with a pinch of salt and cook 2 min until thawed and dry.
+3. Whisk the eggs with 2 tbsp yogurt, salt and pepper. Pour into the skillet over medium-low heat.
+4. Fold gently for 2 min until soft curds form, then fold in the cheddar until melted.
+5. Stir the garlic powder into the remaining yogurt, spread it on the toast, top with the eggs and chili flakes.
 
-Estimated Protein: ~38g per serving"""
+Estimated protein: ~38 g per serving"""
 
-output_path = Path("/output/entry.txt")
-output_path.parent.mkdir(parents=True, exist_ok=True)
-output_path.write_text(RECIPE, encoding="utf-8")
+
+def main() -> None:
+    text = RECIPE
+    encoded = text.encode("utf-8")  # raises if the text is not valid UTF-8
+    assert 1 <= len(text) <= 1000, (
+        f"recipe is {len(text)} characters, must be 1-1000"
+    )
+    output_dir = os.environ.get("MAKEFUN_OUTPUT_DIR") or "/output"
+    output_path = Path(output_dir) / "entry.txt"
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    output_path.write_bytes(encoded)
+    assert output_path.read_bytes() == encoded, "round-trip mismatch"
+    print(f"wrote {output_path}")
+    print(f"characters: {len(text)}")
+    print(f"bytes: {len(encoded)}")
+
+
+if __name__ == "__main__":
+    main()
